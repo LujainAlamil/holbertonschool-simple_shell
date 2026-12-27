@@ -29,7 +29,7 @@ int parse_command(char *line, char **argv)
  *
  * Return: Nothing
  */
-void execute_command(char *line, char *program_name)
+int  execute_command(char *line, char *program_name)
 {
 	pid_t pid;
 	int status, i;
@@ -37,14 +37,14 @@ void execute_command(char *line, char *program_name)
 
 	i = parse_command(line, argv);
 	if (i == 0)
-		return;
+		return(0);
 
 	command_path = find_command(argv[0]);
 	if (command_path == NULL)
 	{
 		fprintf(stderr, "%s: 1: %s: not found\n",
 			program_name, argv[0]);
-		return;
+		return(127);
 	}
 
 	pid = fork();
@@ -52,7 +52,7 @@ void execute_command(char *line, char *program_name)
 	{
 		perror("fork");
 		free(command_path);
-		return;
+		return(1);
 	}
 	if (pid == 0)
 	{
@@ -63,6 +63,11 @@ void execute_command(char *line, char *program_name)
 	}
 	waitpid(pid, &status, 0);
 	free(command_path);
+
+	if (WIFEXITED(status))
+           return (WEXITSTATUS(status));
+
+        return (128);
 }
 
 /**
@@ -77,6 +82,7 @@ int main(int argc, char **argv)
 	char *line = NULL;
 	size_t len = 0;
 	ssize_t nread;
+        int exit_status = 0;
 
 	(void)argc;
 	while (1)
@@ -90,12 +96,12 @@ int main(int argc, char **argv)
 		if (nread == -1)
 		{
 			free(line);
-			return (0);
+			return (exit_status);
 		}
 		if (line[nread - 1] == '\n')
 			line[nread - 1] = '\0';
 		if (line[0] == '\0')
 			continue;
-		execute_command(line, argv[0]);
+		exit_status = execute_command(line, argv[0]);
 	}
 }

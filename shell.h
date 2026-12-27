@@ -13,6 +13,6 @@ extern char **environ;
 char *find_command(char *command);
 char *search_path(char *command, char *path);
 int parse_command(char *line, char **argv);
-void execute_command(char *line, char *program_name);
+int  execute_command(char *line, char *program_name);
 
 #endif
