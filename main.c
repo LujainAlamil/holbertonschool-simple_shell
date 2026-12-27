@@ -1,60 +1,84 @@
 #include "shell.h"
 
 /**
- * execute_command - Executes a command
+ * parse_command - Splits a command into arguments
  * @line: The command entered by the user
+ * @argv: Array to store command arguments
  *
- * Return: Nothing
+ * Return: Number of arguments
  */
-void execute_command(char *line)
+int parse_command(char *line, char **argv)
 {
-	pid_t pid;
-	int status, i = 0;
-	char *argv[64];
+	int i = 0;
 	char *token;
 
 	token = strtok(line, " \t\n");
-
 	while (token != NULL && i < 63)
 	{
-		argv[i] = token;
-		i++;
+		argv[i++] = token;
 		token = strtok(NULL, " \t\n");
 	}
 	argv[i] = NULL;
+	return (i);
+}
+
+/**
+ * execute_command - Executes a command
+ * @line: The command entered by the user
+ * @program_name: The shell program name
+ *
+ * Return: Nothing
+ */
+void execute_command(char *line, char *program_name)
+{
+	pid_t pid;
+	int status, i;
+	char *argv[64], *command_path;
+
+	i = parse_command(line, argv);
 	if (i == 0)
 		return;
 
-	pid = fork();
-
-
-	if (pid == -1)
+	command_path = find_command(argv[0]);
+	if (command_path == NULL)
 	{
-		perror("fork");
+		fprintf(stderr, "%s: 1: %s: not found\n",
+			program_name, argv[0]);
 		return;
 	}
 
+	pid = fork();
+	if (pid == -1)
+	{
+		perror("fork");
+		free(command_path);
+		return;
+	}
 	if (pid == 0)
 	{
-		execve(argv[0], argv, environ);
-		perror("./hsh");
+		execve(command_path, argv, environ);
+		perror(program_name);
+		free(command_path);
 		exit(127);
 	}
-
 	waitpid(pid, &status, 0);
+	free(command_path);
 }
 
 /**
  * main - Entry point for the simple shell
+ * @argc: Number of arguments
+ * @argv: Array of arguments
  *
  * Return: Always 0
  */
-int main(void)
+int main(int argc, char **argv)
 {
 	char *line = NULL;
 	size_t len = 0;
 	ssize_t nread;
 
+	(void)argc;
 	while (1)
 	{
 		if (isatty(STDIN_FILENO))
@@ -62,21 +86,16 @@ int main(void)
 			printf("#cisfun$ ");
 			fflush(stdout);
 		}
-
 		nread = getline(&line, &len, stdin);
-
 		if (nread == -1)
 		{
 			free(line);
 			return (0);
 		}
-
 		if (line[nread - 1] == '\n')
 			line[nread - 1] = '\0';
-
 		if (line[0] == '\0')
 			continue;
-
-		execute_command(line);
+		execute_command(line, argv[0]);
 	}
 }
