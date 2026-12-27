@@ -9,13 +9,24 @@
 void execute_command(char *line)
 {
 	pid_t pid;
-	int status;
-	char *argv[2];
+	int status, i = 0;
+	char *argv[64];
+	char *token;
 
-	argv[0] = line;
-	argv[1] = NULL;
+	token = strtok(line, " \t\n");
+
+	while (token != NULL && i < 63)
+	{
+		argv[i] = token;
+		i++;
+		token = strtok(NULL, " \t\n");
+	}
+	argv[i] = NULL;
+	if (i == 0)
+		return;
 
 	pid = fork();
+
 
 	if (pid == -1)
 	{
