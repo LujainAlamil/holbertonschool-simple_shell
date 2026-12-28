@@ -1,0 +1,52 @@
+.TH SIMPLE_SHELL 1 "December 2026" "Simple Shell" "User Commands"
+.SH NAME
+simple_shell \- simple UNIX command-line interpreter
+.SH SYNOPSIS
+.B ./simple_shell
+.SH DESCRIPTION
+.B simple_shell
+is a simple UNIX command-line interpreter written in C. It reads commands from the standard input, processes them, and executes the requested programs.
+.SH FEATURES
+.IP \(bu 2
+Displays a command prompt in interactive mode.
+.IP \(bu 2
+Reads and processes user commands.
+.IP \(bu 2
+Executes external commands.
+.IP \(bu 2
+Handles command-line arguments.
+.IP \(bu 2
+Searches for executable programs using the PATH environment variable.
+.SH BUILT-IN COMMANDS
+.TP
+.B exit
+Exits the shell.
+.TP
+.B env
+Prints the current environment variables.
+.SH EXAMPLES
+Start the shell:
+.PP
+.nf
+$ ./simple_shell
+.fi
+.PP
+Execute a command:
+.PP
+.nf
+#cisfun$ ls
+.fi
+.PP
+Display environment variables:
+.PP
+.nf
+#cisfun$ env
+.fi
+.PP
+Exit the shell:
+.PP
+.nf
+#cisfun$ exit
+.fi
+.SH AUTHORS
+LujainAlamil and Khalid Salman
