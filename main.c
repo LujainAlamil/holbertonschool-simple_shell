@@ -75,7 +75,7 @@ int execute_command(char *line, char *program_name)
  * @argc: Number of arguments
  * @argv: Array of arguments
  *
- * Return: Always 0
+ * Return: Exit status of the last executed command
  */
 int main(int argc, char **argv)
 {
@@ -102,6 +102,11 @@ int main(int argc, char **argv)
 			line[nread - 1] = '\0';
 		if (line[0] == '\0')
 			continue;
+		if (strcmp(line, "exit") == 0)
+		{
+			free(line);
+			return (exit_status);
+		}
 		exit_status = execute_command(line, argv[0]);
 	}
 }
