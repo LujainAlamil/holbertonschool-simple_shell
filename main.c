@@ -1,6 +1,20 @@
 #include "shell.h"
 
 /**
+ * print_env - Prints the current environment variables
+ */
+void print_env(void)
+{
+	int i = 0;
+
+	while (environ && environ[i] != NULL)
+	{
+		printf("%s\n", environ[i]);
+		i++;
+	}
+}
+
+/**
  * parse_command - Splits a command into arguments
  * @line: The command entered by the user
  * @argv: Array to store command arguments
@@ -106,6 +120,12 @@ int main(int argc, char **argv)
 		{
 			free(line);
 			return (exit_status);
+		}
+		if (strcmp(line, "env") == 0)
+		{
+			print_env();
+			exit_status = 0;
+			continue;
 		}
 		exit_status = execute_command(line, argv[0]);
 	}
