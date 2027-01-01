@@ -27,9 +27,9 @@ int parse_command(char *line, char **argv)
  * @line: The command entered by the user
  * @program_name: The shell program name
  *
- * Return: Nothing
+ * Return: Exit status of the command
  */
-int  execute_command(char *line, char *program_name)
+int execute_command(char *line, char *program_name)
 {
 	pid_t pid;
 	int status, i;
@@ -37,14 +37,14 @@ int  execute_command(char *line, char *program_name)
 
 	i = parse_command(line, argv);
 	if (i == 0)
-		return(0);
+		return (0);
 
 	command_path = find_command(argv[0]);
 	if (command_path == NULL)
 	{
 		fprintf(stderr, "%s: 1: %s: not found\n",
 			program_name, argv[0]);
-		return(127);
+		return (127);
 	}
 
 	pid = fork();
@@ -52,7 +52,7 @@ int  execute_command(char *line, char *program_name)
 	{
 		perror("fork");
 		free(command_path);
-		return(1);
+		return (1);
 	}
 	if (pid == 0)
 	{
@@ -65,9 +65,9 @@ int  execute_command(char *line, char *program_name)
 	free(command_path);
 
 	if (WIFEXITED(status))
-           return (WEXITSTATUS(status));
+		return (WEXITSTATUS(status));
 
-        return (128);
+	return (128);
 }
 
 /**
@@ -82,7 +82,7 @@ int main(int argc, char **argv)
 	char *line = NULL;
 	size_t len = 0;
 	ssize_t nread;
-        int exit_status = 0;
+	int exit_status = 0;
 
 	(void)argc;
 	while (1)
